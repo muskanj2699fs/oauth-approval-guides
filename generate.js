@@ -44,6 +44,9 @@ async function generate(query){
  const usable=pages.filter(d=>d.text.length>300).slice(0,4);
  const system=`You write OAuth app setup guides for developers building AI agents. Use ONLY the provided source text. If the sources do not support a field, say "Not found in sources" and lower confidence. Never invent timelines. Return JSON with keys: ${SCHEMA_KEYS.join(', ')}. time={setup,approval,note}. difficultyScore 1-5. sources=[[title,url]] from provided URLs only. tested must say nothing was tested hands-on. confidence is Low, Medium or High. agentCan/humanMust: what an agent can do vs where a human must take over.`;
  let g;try{g=JSON.parse(await chat(base,key,model,[{role:'system',content:system},{role:'user',content:`App: ${query}\n\nSources fetched and read:\n`+usable.map((d,i)=>`[${i+1}] ${d.url}\n${d.text}`).join('\n\n')}],true,deadline))}catch(pe){if(pe.status)throw pe;const e2=new Error('The model returned an unreadable answer. Try again.');e2.status=502;throw e2}
+ // LLMs sometimes return structured items (e.g. {step, title, description}); the UI renders strings only.
+ const flat=v=>(Array.isArray(v)?v:[]).map(x=>typeof x==='string'?x:(x&&typeof x==='object'?[x.title,x.name,x.description,x.text,x.step].filter(y=>typeof y==='string').join(': ')||Object.values(x).filter(y=>typeof y!=='object').join(' '):String(x)));
+ g.steps=flat(g.steps);g.nuances=flat(g.nuances);g.agentCan=flat(g.agentCan);g.humanMust=flat(g.humanMust);g.uncertain=flat(g.uncertain);
  const allowed=new Set(usable.map(d=>d.url));
  g.sources=(g.sources||[]).filter(s=>allowed.has(s[1]));
  for(const k of SCHEMA_KEYS)if(g[k]===undefined)throw new Error('Generator output missing '+k);
