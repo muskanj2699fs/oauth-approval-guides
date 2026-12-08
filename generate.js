@@ -46,7 +46,7 @@ async function generate(query){
  let g;try{g=JSON.parse(await chat(base,key,model,[{role:'system',content:system},{role:'user',content:`App: ${query}\n\nSources fetched and read:\n`+usable.map((d,i)=>`[${i+1}] ${d.url}\n${d.text}`).join('\n\n')}],true,deadline))}catch(pe){if(pe.status)throw pe;const e2=new Error('The model returned an unreadable answer. Try again.');e2.status=502;throw e2}
  // LLMs sometimes return structured items (e.g. {step, title, description}); the UI renders strings only.
  const flat=v=>(Array.isArray(v)?v:[]).map(x=>typeof x==='string'?x:(x&&typeof x==='object'?[x.title,x.name,x.description,x.text,x.step].filter(y=>typeof y==='string').join(': ')||Object.values(x).filter(y=>typeof y!=='object').join(' '):String(x)));
- g.steps=flat(g.steps);g.nuances=flat(g.nuances);g.agentCan=flat(g.agentCan);g.humanMust=flat(g.humanMust);g.uncertain=flat(g.uncertain);
+ g.steps=flat(g.steps).map(x=>x.replace(/^\s*\d+[.)]\s+/,''));g.nuances=flat(g.nuances);g.agentCan=flat(g.agentCan);g.humanMust=flat(g.humanMust);g.uncertain=flat(g.uncertain);
  const allowed=new Set(usable.map(d=>d.url));
  g.sources=(g.sources||[]).filter(s=>allowed.has(s[1]));
  for(const k of SCHEMA_KEYS)if(g[k]===undefined)throw new Error('Generator output missing '+k);
