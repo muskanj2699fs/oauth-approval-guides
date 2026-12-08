@@ -1,0 +1,275 @@
+[
+ {
+  "slug": "github",
+  "name": "GitHub",
+  "difficulty": "Easy",
+  "difficultyScore": 1,
+  "confidence": "High",
+  "composioManaged": "Yes (in Composio's managed OAuth app catalog, checked 8 Dec 2026)",
+  "summary": "Self-serve. Anyone can register an OAuth app or GitHub App in minutes. No review gate for normal use.",
+  "time": {
+   "setup": "15-30 minutes",
+   "approval": "None (no provider review)",
+   "note": "Org-owned apps may need an org owner to approve installation."
+  },
+  "decision": "Pick a GitHub App over an OAuth app. GitHub's own docs: \"In general, GitHub Apps are preferred over OAuth apps\" - fine-grained permissions, per-repo access, short-lived tokens. OAuth apps can only act as the user.",
+  "steps": [
+   "Choose owner: personal account or an organization you administer.",
+   "Register a GitHub App (preferred) or OAuth app in Developer settings.",
+   "Set callback URL, request only the permissions you need.",
+   "Store client ID and secret; implement the web flow.",
+   "For org data, an org owner may need to approve the install."
+  ],
+  "nuances": [
+   "OAuth app and GitHub App behave differently on scopes and token lifetime.",
+   "Registration info is public, so use public-facing details only.",
+   "Each user or org can register up to 100 OAuth apps and up to 100 GitHub Apps."
+  ],
+  "agentCan": [
+   "Draft app name, description and callback values",
+   "Choose minimal permissions from the use case",
+   "Generate the OAuth code and test the flow once credentials exist"
+  ],
+  "humanMust": [
+   "Log in and click Register (needs their GitHub account)",
+   "Copy the client secret into a secure store",
+   "Org owner approval where the org restricts apps"
+  ],
+  "sources": [
+   [
+    "Creating an OAuth app",
+    "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+   ],
+   [
+    "GitHub Apps vs OAuth apps",
+    "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps"
+   ],
+   [
+    "Registering a GitHub App",
+    "https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app"
+   ]
+  ],
+  "tested": "Not tested hands-on (no real app registered). All claims re-checked against live provider docs 8 Dec 2026.",
+  "uncertain": "Exact current org-approval UX not verified. Rate limits not checked."
+ },
+ {
+  "slug": "slack",
+  "name": "Slack",
+  "difficulty": "Moderate",
+  "difficultyScore": 2,
+  "confidence": "High on review timelines, Medium on process details",
+  "composioManaged": "Yes (in Composio's managed OAuth app catalog, checked 8 Dec 2026)",
+  "summary": "Create an app instantly for your own workspace. Other workspaces need distribution via OAuth. Marketplace listing is a separate review and is needed for commercial reach.",
+  "time": {
+   "setup": "30-60 minutes for an unlisted distributed app",
+   "approval": "Marketplace review: initial review up to 10 business days, then functional review up to 10 weeks for new submissions (6 weeks for resubmissions by published apps). From Slack's official review guide.",
+   "note": "Marketplace review guide asks for testing on a non-dev workspace first."
+  },
+  "decision": "Start unlisted. Ship to pilot customers with the OAuth flow; apply to the Marketplace once stable. Some customer workspaces only allow Marketplace-listed apps, so that is the real blocker to watch.",
+  "steps": [
+   "Create a Slack app and add only the granular scopes you need.",
+   "Enable distribution and implement the OAuth 2.0 install flow (token per workspace).",
+   "Test install, use and uninstall on a workspace that is not your dev one.",
+   "Optional: submit to the Slack Marketplace for review."
+  ],
+  "nuances": [
+   "Admins can restrict installs to admin-only or Marketplace-only.",
+   "Marketplace rejects apps installed on fewer than 10 active workspaces that also have under 20 monthly active users (active = used in the past 28 days, excluding sandboxes).",
+   "New apps use granular scopes. Classic apps on umbrella scopes like `bot` must migrate to granular permissions when resubmitting; the change is irreversible."
+  ],
+  "agentCan": [
+   "Map features to granular scopes",
+   "Write the OAuth install flow",
+   "Prepare the Marketplace checklist and test plan"
+  ],
+  "humanMust": [
+   "Create the app in their Slack account",
+   "Install on a second real workspace",
+   "Submit the Marketplace form and answer reviewers"
+  ],
+  "sources": [
+   [
+    "Distributing Slack apps",
+    "https://docs.slack.dev/app-management/distribution/"
+   ],
+   [
+    "Marketplace review guide",
+    "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide"
+   ],
+   [
+    "Marketplace guidelines",
+    "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements"
+   ]
+  ],
+  "tested": "Not tested hands-on (no app created). All claims re-checked against live provider docs 8 Dec 2026.",
+  "uncertain": "How strictly the workspace-count threshold is enforced for niche B2B apps. Verify before quoting a number."
+ },
+ {
+  "slug": "gmail",
+  "name": "Gmail (Google)",
+  "difficulty": "Hard",
+  "difficultyScore": 4,
+  "confidence": "High on timelines and the restricted-scope set (Google's own FAQ, checked 8 Dec 2026); Medium on process details",
+  "composioManaged": "Yes (in Composio's managed OAuth app catalog, checked 8 Dec 2026)",
+  "summary": "Registering is easy. Going to production with Gmail read/modify scopes is not: restricted-scope verification plus a security assessment.",
+  "time": {
+   "setup": "1-2 hours to create the project and consent screen",
+   "approval": "Google's own estimates (FAQ table): brand verification 2-3 business days, sensitive scopes 10 business days, restricted scopes 6 weeks including the security assessment. Estimates, not guarantees; rejections restart the clock.",
+   "note": "Targets, not guarantees. Rejections restart the clock."
+  },
+  "decision": "Use a Composio managed app to launch and learn. Move to your own app only when you need your branding or custom scopes, and request the narrowest scope possible, because gmail.readonly, gmail.modify, gmail.compose and full access are all restricted.",
+  "steps": [
+   "Create a Google Cloud project and configure the OAuth consent screen.",
+   "Add scopes. Check each against the sensitive/restricted lists.",
+   "Use Testing mode (limited test users) while building.",
+   "Submit for verification: brand, then sensitive or restricted review.",
+   "If restricted and you store data on a server, complete the security assessment."
+  ],
+  "nuances": [
+   "Unverified apps with sensitive or restricted scopes hit a 100 new-user cap; exhausting it disables Google sign-in for the app.",
+   "Google classifies 8 Gmail scopes as restricted: gmail.readonly, gmail.compose, gmail.insert, gmail.modify, gmail.metadata, gmail.settings.basic, gmail.settings.sharing, and full access (mail.google.com).",
+   "Using a scope before approval shows the unverified-app screen.",
+   "All clients in a project requesting restricted scopes must be ready at submission.",
+   "Restricted-scope verification includes a paid security assessment by a CASA-authorized third-party assessor, with annual reassessment."
+  ],
+  "agentCan": [
+   "Classify requested scopes as non-sensitive, sensitive or restricted",
+   "Draft the scope justification and demo video script",
+   "Prepare the privacy policy and data-handling answers"
+  ],
+  "humanMust": [
+   "Own the Google Cloud project and domain",
+   "Pass domain ownership checks",
+   "Fund and complete the third-party security assessment if required"
+  ],
+  "sources": [
+   [
+    "Verification types and timelines",
+    "https://support.google.com/cloud/answer/13463817?hl=en"
+   ],
+   [
+    "Restricted scope verification",
+    "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"
+   ],
+   [
+    "Gmail API scopes (Google, official)",
+    "https://developers.google.com/gmail/api/auth/scopes"
+   ],
+   [
+    "Gmail restricted scopes (Nylas guide, third party)",
+    "https://developer.nylas.com/docs/provider-guides/google/google-verification-security-assessment-guide/"
+   ]
+  ],
+  "tested": "Not tested hands-on (no Google Cloud project submitted). All claims re-checked against live provider docs 8 Dec 2026.",
+  "uncertain": "Security assessment cost (paid to a CASA-authorized assessor) not researched. Google may change timelines."
+ },
+ {
+  "slug": "linkedin",
+  "name": "LinkedIn",
+  "difficulty": "Hard (gated)",
+  "difficultyScore": 4,
+  "confidence": "Medium",
+  "composioManaged": "Yes (in Composio's managed OAuth app catalog, checked 8 Dec 2026)",
+  "summary": "A small set of 'open' permissions is self-serve: Sign in with LinkedIn (OpenID Connect profile and email) and posting as a member (w_member_social). Most other APIs need explicit LinkedIn approval or a partner program.",
+  "time": {
+   "setup": "About an hour for open permissions",
+   "approval": "Advertising and partner products: application review, duration not stated in sources read",
+   "note": "Different business lines have different eligibility rules; some allow immediate access, others do not."
+  },
+  "decision": "Scope the product to open permissions where possible (Sign in with LinkedIn, Share on LinkedIn w_member_social). Treat anything else as a weeks-long business application and plan around it.",
+  "steps": [
+   "Create an app in the LinkedIn Developer Portal.",
+   "In the Products tab, request the products you need.",
+   "Open products grant immediately; others go to an access request form.",
+   "Wait for review; re-apply if denied."
+  ],
+  "nuances": [
+   "Marketing/Advertising API requires approval via a request form.",
+   "Most permissions and partner programs need explicit approval.",
+   "Apps must be associated with a LinkedIn Page; the company behind the page acts as the app's publisher (LinkedIn Help)."
+  ],
+  "agentCan": [
+   "Decide which permissions fall under open vs approval-required",
+   "Draft the access request justification",
+   "Monitor status emails and prep re-application"
+  ],
+  "humanMust": [
+   "Create the app with a LinkedIn account tied to a company page",
+   "Submit the request form as the business",
+   "Handle any LinkedIn follow-up"
+  ],
+  "sources": [
+   [
+    "Getting access",
+    "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access"
+   ],
+   [
+    "API partner support guide",
+    "https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide"
+   ],
+   [
+    "Advertising API review process",
+    "https://www.linkedin.com/help/linkedin/answer/a527289"
+   ],
+   [
+    "Create a new app for a LinkedIn Page (LinkedIn Help)",
+    "https://www.linkedin.com/help/linkedin/answer/a1667239"
+   ]
+  ],
+  "tested": "Not tested hands-on (no app created). All claims re-checked against live provider docs 8 Dec 2026.",
+  "uncertain": "Approval turnaround not found in official sources. Some products (e.g. Community Management API) have extra constraints such as being the only product on the app."
+ },
+ {
+  "slug": "instagram",
+  "name": "Instagram (Meta)",
+  "difficulty": "Very hard",
+  "difficultyScore": 5,
+  "confidence": "High on the access model (Meta docs, checked 8 Dec 2026), Low on timelines",
+  "composioManaged": "Yes (in Composio's managed OAuth app catalog, checked 8 Dec 2026)",
+  "summary": "You get Standard Access instantly, which only works for people with a role on your app. Serving outside customers needs App Review for Advanced Access, Live mode, and often business verification.",
+  "time": {
+   "setup": "2-4 hours for the app and test flow",
+   "approval": "App Review plus business or Tech Provider verification: duration not stated in sources read",
+   "note": "Expect multiple review rounds with screencasts."
+  },
+  "decision": "Be upfront that the demo phase works only for testers. The guide's main value is the review path: what permission needs what, and how to prepare the review package.",
+  "steps": [
+   "Create a Meta app and configure Instagram API with Instagram login (recommended unified login).",
+   "Build with Standard Access using test users and roles.",
+   "Request Advanced Access per permission through App Review.",
+   "Switch the app to Live mode.",
+   "Complete business verification or Tech Provider verification if serving other businesses."
+  ],
+  "nuances": [
+   "Only professional (business or creator) Instagram accounts.",
+   "Apps claimed by a business may be blocked from some permissions unless the business is verified as a Tech Provider.",
+   "Advanced Access is per permission."
+  ],
+  "agentCan": [
+   "Map each feature to the permission it needs",
+   "Draft review submission text and screencast scripts",
+   "Track review status"
+  ],
+  "humanMust": [
+   "Use a Meta developer and business account",
+   "Provide business documents for verification",
+   "Record and submit the screencasts"
+  ],
+  "sources": [
+   [
+    "Instagram Platform overview",
+    "https://developers.facebook.com/documentation/instagram-platform/overview"
+   ],
+   [
+    "Permissions and App Review",
+    "https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/permissions"
+   ],
+   [
+    "Tech Providers",
+    "https://developers.facebook.com/docs/development/release/tech-providers/"
+   ]
+  ],
+  "tested": "Not tested hands-on (no Meta app created). All claims re-checked against live provider docs 8 Dec 2026.",
+  "uncertain": "Turnaround times and exact verification documents not verified."
+ }
+]
