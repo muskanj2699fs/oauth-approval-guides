@@ -2,7 +2,7 @@ const $=document.getElementById('app'),esc=s=>String(s??'').replace(/[&<>"]/g,c=
 const mem={};
 const ul=a=>'<ul>'+(a||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
 async function home(){const gs=await (await fetch('/api/guides')).json();
-$.innerHTML=`<p>Look up an app, get a guide you can follow and share: difficulty, time, steps, and what an agent can do versus what you must do. Not in the library? Generate one live.</p>
+$.innerHTML=`<p>Look up an app, get a guide you can follow and share: how hard the OAuth setup is, how long approval takes, what can block you, and what an agent can do versus what you must do. Every claim carries an evidence label. Not in the library? Generate one live.</p>
 <form id=f><input id=q placeholder="App name or website, e.g. Zoom or zoom.us" required><button>Generate guide</button></form><div id=st></div>
 <h2>Library</h2><div class=grid>`+gs.map(g=>`<a class=card href=/g/${g.slug}><h3>${esc(g.name)}</h3><span class="badge d${g.difficultyScore}">${esc(g.difficulty)}</span>${g.generated?'<span class=badge>live</span>':''}<p>${esc(g.summary)}</p></a>`).join('')+'</div>';
 document.getElementById('f').onsubmit=async e=>{e.preventDefault();const st=document.getElementById('st');st.textContent='Investigating... this can take a minute.';
